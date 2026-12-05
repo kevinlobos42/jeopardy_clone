@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { TEAM_NAME_MAX, type LobbyView, type TeamColor } from "../../shared/types.ts";
 import {
@@ -50,9 +51,7 @@ export function PickTeam({
                   {names.length ? `${playerCountLabel(names.length)} · ${names.join(", ")}` : "Empty"}
                 </span>
               </span>
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a9b0d6" strokeWidth="2" strokeLinecap="round">
-                <path d="M9 6l6 6-6 6" />
-              </svg>
+              <ChevronRight aria-hidden="true" size={20} color="#a9b0d6" />
             </button>
           );
         })}

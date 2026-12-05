@@ -1,3 +1,4 @@
+import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 import { TEAM_NAME_MAX, type LobbyView, type TeamColor } from "../../shared/types.ts";
 import type { GameSettings } from "../../shared/game.ts";
@@ -57,14 +58,9 @@ export function HostLobby({
             className="flex size-11 items-center justify-center rounded-xl border border-line bg-surface hover:bg-surface-2"
           >
             {copied ? (
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7ee0a1" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M5 12.5l4.5 4.5L19 7" />
-              </svg>
+              <Check aria-hidden="true" size={20} color="#7ee0a1" strokeWidth={2.5} />
             ) : (
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="9" y="9" width="12" height="12" rx="2" />
-                <path d="M5 15V5a2 2 0 0 1 2-2h10" />
-              </svg>
+              <Copy aria-hidden="true" size={20} />
             )}
           </button>
         </div>

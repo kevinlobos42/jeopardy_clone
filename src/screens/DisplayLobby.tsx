@@ -1,8 +1,7 @@
 import type { LobbyView } from "../../shared/types.ts";
-import { Dot, teamColor } from "../ui/kit.tsx";
+import { DisplayLeaveButton, Dot, teamColor } from "../ui/kit.tsx";
 
-/** The TV / laptop screen. Read-only. */
-export function DisplayLobby({ lobby }: { lobby: LobbyView }) {
+export function DisplayLobby({ lobby, onLeave }: { lobby: LobbyView; onLeave: () => void }) {
   const unassigned = lobby.players.filter((p) => p.teamId === null);
   const joinUrl = window.location.host;
 
@@ -72,6 +71,7 @@ export function DisplayLobby({ lobby }: { lobby: LobbyView }) {
       <p className="m-0 text-lg text-muted">
         {unassigned.length > 0 ? `Still choosing a team: ${unassigned.map((p) => p.name).join(", ")}` : " "}
       </p>
+      {!lobby.hostConnected && <DisplayLeaveButton onLeave={onLeave} />}
     </main>
   );
 }

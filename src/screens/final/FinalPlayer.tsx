@@ -184,7 +184,7 @@ export function PlayerFinalReveal({ lobby }: { lobby: LobbyView }) {
 
 // ---------- game over ----------
 
-export function PlayerGameOver({ lobby }: { lobby: LobbyView }) {
+export function PlayerGameOver({ lobby, onLeave }: { lobby: LobbyView; onLeave: () => void }) {
   const table = standings(lobby);
   const me = table.find((s) => s.teamId === lobby.you.teamId);
   return (
@@ -219,6 +219,9 @@ export function PlayerGameOver({ lobby }: { lobby: LobbyView }) {
           </li>
         ))}
       </ol>
+      <Button variant="ghost" className="mt-auto" onClick={onLeave}>
+        Leave room
+      </Button>
     </div>
   );
 }

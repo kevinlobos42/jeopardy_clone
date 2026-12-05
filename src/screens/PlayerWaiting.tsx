@@ -1,5 +1,6 @@
+import { Check, WifiOff } from "lucide-react";
 import type { LobbyView } from "../../shared/types.ts";
-import { Dot, PhoneScreen, playerCountLabel, RoomPill, teamColor } from "../ui/kit.tsx";
+import { Button, Dot, PhoneScreen, playerCountLabel, RoomPill, teamColor } from "../ui/kit.tsx";
 
 export function PlayerWaiting({ lobby }: { lobby: LobbyView }) {
   const team = lobby.teams.find((t) => t.id === lobby.you.teamId);
@@ -12,9 +13,7 @@ export function PlayerWaiting({ lobby }: { lobby: LobbyView }) {
 
       <div className="flex flex-col items-center gap-7">
         <span className="flex size-22 items-center justify-center rounded-full bg-accent text-ink">
-          <svg role="img" aria-label="Joined" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M5 12.5l4.5 4.5L19 7" />
-          </svg>
+          <Check role="img" aria-label="Joined" size={44} strokeWidth={2.5} />
         </span>
         <div className="flex flex-col items-center gap-2 text-center">
           <h1 className="m-0 font-display text-4xl font-bold tracking-tight">You're in!</h1>
@@ -47,25 +46,21 @@ export function PlayerWaiting({ lobby }: { lobby: LobbyView }) {
   );
 }
 
-export function HostGone({ lobby }: { lobby: LobbyView }) {
-  const team = lobby.teams.find((t) => t.id === lobby.you.teamId);
+export function HostGone({ lobby, onLeave }: { lobby: LobbyView; onLeave: () => void }) {
   return (
-    <PhoneScreen className="justify-between">
+    <PhoneScreen className="justify-top gap-24">
       <RoomPill code={lobby.code} />
       <div className="flex flex-col items-center gap-7 text-center">
         <span className="flex size-22 items-center justify-center rounded-full border-2 border-bad bg-surface-2 text-bad">
-          <svg role="img" aria-label="Connection lost" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M2 8.8a15 15 0 0 1 4.2-2.6M10 5.1a15 15 0 0 1 12 3.7M5 12.5a10 10 0 0 1 5.2-2.6M16.5 10.6a10 10 0 0 1 2.5 1.9M8.5 16a5 5 0 0 1 7 0M12 20h.01M3 3l18 18" />
-          </svg>
+          <WifiOff role="img" aria-label="Connection lost" size={40} />
         </span>
         <div className="flex flex-col items-center gap-2">
           <h1 className="m-0 font-display text-[34px] font-bold tracking-tight">Host disconnected</h1>
-          <p className="m-0 max-w-[300px] text-base leading-relaxed text-muted">
-            Hang tight. Everything is saved and the game picks up when they're back.
-          </p>
         </div>
       </div>
-      <p className="m-0 text-center text-sm text-muted">{team ? `You're on ${team.name}. No need to rejoin.` : "No need to rejoin."}</p>
+      <Button variant="ghost" className="mt-auto" onClick={onLeave}>
+        Leave room
+      </Button>
     </PhoneScreen>
   );
 }

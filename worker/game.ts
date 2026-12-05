@@ -1,7 +1,3 @@
-/**
- * Game helpers that only read state. No sending, no saving.
- * The Room class (worker/index.ts) calls these from its handlers.
- */
 import { isPlayable, type Clue, type ClueFile } from "../shared/clueFile.ts";
 import {
   clueKey,
@@ -15,7 +11,6 @@ import {
 } from "../shared/game.ts";
 import type { GameState, Person, RoomState } from "./roomState.ts";
 
-/** The clue at a position, or null if the position doesn't exist. */
 export function clueAt(file: ClueFile | null, p: CluePosition): Clue | null {
   return file?.boards[p.round]?.columns[p.column]?.questions[p.row] ?? null;
 }
@@ -24,13 +19,11 @@ export function topicAt(file: ClueFile | null, p: CluePosition): string {
   return file?.boards[p.round]?.columns[p.column]?.topic ?? "";
 }
 
-/** Can this clue be opened right now? (exists, not blank, not used) */
 export function isOpen(game: GameState, p: CluePosition): boolean {
   const clue = clueAt(game.clues, p);
   return clue !== null && isPlayable(clue) && !game.usedClues.includes(clueKey(p));
 }
 
-/** Does the current round's board still have anything to play? */
 export function roundHasOpenClues(game: GameState): boolean {
   const board = game.clues?.boards[game.roundIndex];
   if (!board) return false;
@@ -43,7 +36,6 @@ export function scoreOf(game: GameState, teamId: string): number {
   return game.scores[teamId] ?? 0;
 }
 
-/** Team with the lowest score (ties: first created). Used to pick who starts a new round. */
 export function lowestScoringTeam(state: RoomState): string | null {
   const teams = Object.values(state.teams);
   if (teams.length === 0) return null;
@@ -52,7 +44,6 @@ export function lowestScoringTeam(state: RoomState): string | null {
   return best.id;
 }
 
-/** Short description of the uploaded file for the host's setup screen. */
 export function summarizeClues(file: ClueFile): CluesSummary {
   const skipped: string[] = [];
   const media: CluesSummary["media"] = [];
@@ -69,15 +60,11 @@ export function summarizeClues(file: ClueFile): CluesSummary {
     );
     return { name: board.name, columns: board.columns.length, clues };
   });
-  if (file.final.questionMedia) media.push({ where: "Final (question)", ...file.final.questionMedia });
-  if (file.final.answerMedia) media.push({ where: "Final (answer)", ...file.final.answerMedia });
-  return { title: file.title, rounds, finalTopic: file.final.topic, skipped, media };
+  if (file.final?.questionMedia) media.push({ where: "Final (question)", ...file.final.questionMedia });
+  if (file.final?.answerMedia) media.push({ where: "Final (answer)", ...file.final.answerMedia });
+  return { title: file.title, rounds, finalTopic: file.final?.topic ?? null, skipped, media };
 }
 
-/**
- * The earliest timer that still needs to "go off" (play a sound / lock),
- * or null. The Room sets one Cloudflare alarm for this moment.
- */
 export function nextDeadline(game: GameState): number | null {
   const times: number[] = [];
   const c = game.current;
@@ -157,7 +144,7 @@ const FINAL_PHASES = new Set(["finalWager", "finalClue", "finalReveal", "gameOve
 
 function buildFinalView(state: RoomState, viewer: Person): FinalView | null {
   const game = state.game;
-  if (!game.clues || !FINAL_PHASES.has(game.phase)) return null;
+  if (!game.clues?.final || !FINAL_PHASES.has(game.phase)) return null;
   const isHost = viewer.role === "host";
   const f = game.final;
   const fc = game.clues.final;

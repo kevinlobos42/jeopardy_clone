@@ -10,7 +10,6 @@ import { HostFinalClue, HostFinalReveal, HostFinalWager, HostGameOver } from "..
 
 type Send = (message: ClientMessage) => void;
 
-/** The host's phone during the game. Picks the right panel for the phase; scores are always at the bottom. */
 export function HostGame({
   lobby,
   send,
@@ -269,7 +268,7 @@ function AnsweringPanel({ lobby, send, clockOffset }: { lobby: LobbyView; send: 
       <div className="flex flex-col gap-1.5 rounded-2xl px-5 py-4" style={{ background: color, color: "var(--color-ink)" }}>
         <span className="text-[13px] font-semibold uppercase tracking-[0.08em] opacity-70">Buzzed in</span>
         <span className="font-display text-[28px] font-bold">{teamName(lobby, current.buzzedTeamId)}</span>
-        {current.buzzedByName && <span className="text-[15px] opacity-80">{current.buzzedByName} pressed first · any teammate can answer</span>}
+        {current.buzzedByName && <span className="text-[15px] opacity-80">{current.buzzedByName} pressed first</span>}
       </div>
       <AnswerBox answer={current.answer} />
       <div className="grid grid-cols-2 gap-3">
@@ -305,7 +304,8 @@ function RevealPanel({ lobby, send }: { lobby: LobbyView; send: Send }) {
   const current = game.current;
   const anyLeft = game.board?.some((col) => col.cells.some((c) => c.state === "open")) ?? false;
   const lastRound = game.round ? game.round.index + 1 >= game.round.total : true;
-  const next = anyLeft ? "Back to the board" : lastRound ? "Go to the final round" : "Next round";
+  const hasFinal = game.clues ? game.clues.finalTopic !== null : true;
+  const next = anyLeft ? "Back to the board" : !lastRound ? "Next round" : hasFinal ? "Go to the final round" : "Show final standings";
 
   return (
     <>

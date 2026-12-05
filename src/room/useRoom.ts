@@ -9,23 +9,12 @@ export interface RoomError {
   message: string;
 }
 
-/**
- * Everything the screens need to talk to a room:
- * - `lobby`: the latest LobbyView from the server (null until joined)
- * - `hostRoom()`, `joinRoom(code, name)`, `send(message)`, `leave()`
- *
- * Reconnecting is automatic: PartySocket reopens dropped connections
- * (phone screen locks, Wi-Fi blips), and every time the socket opens we
- * send `rejoin` with the saved key.
- */
 export function useRoom() {
   const [code, setCode] = useState<string | null>(() => loadSession()?.code ?? null);
   const [lobby, setLobby] = useState<LobbyView | null>(null);
   const [error, setError] = useState<RoomError | null>(null);
   const [busy, setBusy] = useState(false);
-  /** Problems with the last clue file the host uploaded (host only). */
   const [clueErrors, setClueErrors] = useState<string[] | null>(null);
-  /** serverTime - localTime, in ms. Add it to Date.now() to get the server's "now". */
   const [clockOffset, setClockOffset] = useState(0);
 
   const socketRef = useRef<PartySocket | null>(null);
@@ -137,7 +126,6 @@ export function useRoom() {
     setCode(null);
   }, []);
 
-  /** True while we have a saved session but haven't received the lobby yet. */
   const reconnecting = code !== null && lobby === null && loadSession()?.code === code;
 
   return {

@@ -1,3 +1,4 @@
+import { LogOut, X } from "lucide-react";
 import { useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
 import { TEAM_COLORS, type LobbyView, type TeamColor, type TeamView } from "../../shared/types.ts";
 
@@ -24,6 +25,20 @@ export function Button({ variant = "primary", className = "", ...props }: Button
       className={`flex h-14 items-center justify-center rounded-2xl px-5 text-[17px] transition hover:cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${styles} ${className}`}
       {...props}
     />
+  );
+}
+
+/** The display's "Leave room" pill, pinned to the bottom-left corner (the sound button is bottom-right). */
+export function DisplayLeaveButton({ onLeave }: { onLeave: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onLeave}
+      className="fixed bottom-4 left-4 z-10 inline-flex items-center gap-2.5 rounded-full border border-line bg-surface px-5 py-3 text-base font-semibold text-text shadow-lg hover:cursor-pointer hover:bg-surface-2"
+    >
+      <LogOut aria-hidden="true" size={20} />
+      Leave room
+    </button>
   );
 }
 
@@ -134,9 +149,7 @@ export function ColorPicker({
             style={{ background: c }}
           >
             {isTaken && (
-              <svg aria-hidden="true" className="absolute inset-0 m-auto" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0b1033" strokeWidth="3" strokeLinecap="round">
-                <path d="M6 6l12 12M18 6L6 18" />
-              </svg>
+              <X aria-hidden="true" className="absolute inset-0 m-auto" size={20} color="#0b1033" strokeWidth={3} />
             )}
           </button>
         );

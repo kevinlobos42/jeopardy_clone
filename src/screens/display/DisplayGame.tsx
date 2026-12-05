@@ -1,22 +1,23 @@
 import type { ReactNode } from "react";
 import type { LobbyView } from "../../../shared/types.ts";
 import { useCountdown, useTimeFraction } from "../../room/countdown.ts";
-import { Dot, formatScore, scoreOf, teamColor, teamName } from "../../ui/kit.tsx";
+import { DisplayLeaveButton, Dot, formatScore, scoreOf, teamColor, teamName } from "../../ui/kit.tsx";
 import { DisplayFinalClue, DisplayFinalReveal, DisplayFinalWager, DisplayGameOver } from "../final/FinalDisplay.tsx";
 import { MediaPlayer } from "../../ui/Media.tsx";
 import type { ClientMessage } from "../../../shared/messages.ts";
 
-/** The TV / laptop during the game. Read-only, plays the sounds. */
 export function DisplayGame({
   lobby,
   clockOffset,
   soundButton,
   send,
+  onLeave,
 }: {
   lobby: LobbyView;
   clockOffset: number;
   soundButton: ReactNode;
   send: (message: ClientMessage) => void;
+  onLeave?: () => void;
 }) {
   const mediaFinished = () => send({ type: "mediaFinished" });
   const { game } = lobby;
@@ -62,6 +63,7 @@ export function DisplayGame({
           <span className="rounded-full bg-bad px-5 py-2 text-lg font-semibold text-ink">Host disconnected · waiting for them to come back</span>
         </div>
       )}
+      {onLeave && (game.phase === "gameOver" || !lobby.hostConnected) && <DisplayLeaveButton onLeave={onLeave} />}
       {soundButton}
     </div>
   );
@@ -102,7 +104,6 @@ function ClueTitle({ lobby }: { lobby: LobbyView }) {
   );
 }
 
-/** Countdown in a ring, for the corner of the clue. */
 function CornerTimer({ seconds, fraction, label }: { seconds: number; fraction: number; label: string }) {
   const deg = Math.round(fraction * 360);
   return (

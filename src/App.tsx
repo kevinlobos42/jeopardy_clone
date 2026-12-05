@@ -12,12 +12,26 @@ import { HostGame } from "./screens/host/HostGame.tsx";
 import { PlayerGame } from "./screens/player/PlayerGame.tsx";
 import { DisplayGame } from "./screens/display/DisplayGame.tsx";
 import { SoundButton, useGameSounds, useServerSound, useThinkingMusic } from "./room/sounds.tsx";
+import { EditorApp } from "./editor/EditorApp.tsx";
+
+/** The board editor lives at /editor and never joins a room. */
+export const EDITOR_PATH = "/editor";
+
+function isEditorPath(): boolean {
+  return window.location.pathname.replace(/\/+$/, "") === EDITOR_PATH;
+}
+
+/** Top level: the board editor, or the game. */
+function App() {
+  if (isEditorPath()) return <EditorApp />;
+  return <GameApp />;
+}
 
 /**
  * Picks which screen to show from the connection state and the lobby
  * the server sent. All decisions come from the server's LobbyView.
  */
-function App() {
+function GameApp() {
   const room = useRoom();
   const [view, setView] = useState<"home" | "join">("home");
   const { lobby, error } = room;
@@ -85,12 +99,12 @@ function App() {
   }
 
   if (inGame && you.role === "player" && you.teamId !== null) {
-    if (!lobby.hostConnected) return <HostGone lobby={lobby} />;
-    return <PlayerGame lobby={lobby} send={room.send} clockOffset={room.clockOffset} error={errorText} />;
+    if (!lobby.hostConnected) return <HostGone lobby={lobby} onLeave={room.leave} />;
+    return <PlayerGame lobby={lobby} send={room.send} clockOffset={room.clockOffset} error={errorText} onLeave={room.leave} />;
   }
 
   if (inGame && you.role === "display") {
-    return <DisplayGame lobby={lobby} clockOffset={room.clockOffset} soundButton={soundButton} send={room.send} />;
+    return <DisplayGame lobby={lobby} clockOffset={room.clockOffset} soundButton={soundButton} send={room.send} onLeave={room.leave} />;
   }
 
   if (you.role === "host") {
@@ -115,14 +129,14 @@ function App() {
   if (you.role === "display") {
     return (
       <>
-        <DisplayLobby lobby={lobby} />
+        <DisplayLobby lobby={lobby} onLeave={room.leave} />
         {soundButton}
       </>
     );
   }
 
   // Player
-  if (!lobby.hostConnected) return <HostGone lobby={lobby} />;
+  if (!lobby.hostConnected) return <HostGone lobby={lobby} onLeave={room.leave} />;
   if (you.teamId === null) {
     return (
       <PickTeam

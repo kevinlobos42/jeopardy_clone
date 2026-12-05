@@ -16,7 +16,7 @@
         {
           "topic": "Space",
           "questions": [
-            { "question": "Known as the Red Planet", "answer": "Mars", "value": 100 },
+            { "question": "Known as the Red Planet", "answer": "Mars", "value": 100, "questionMedia":{"type": "image", "src": "https://static.scientificamerican.com/sciam/cache/file/C454F5A6-536E-4C9F-AA6AF354BB85A85B_source.jpg?w=1200"}, "answerMedia": {"type": "image", "src": "https://eos.org/wp-content/uploads/2016/05/artist-concept-mars-rover-writes-with-wheels.jpg"} },
             { "question": "The Sun is made mostly of this lightest element", "answer": "Hydrogen", "value": 200 },
             { "question": "The largest planet in our solar system", "answer": "Jupiter", "value": 300 }
           ]

@@ -21,10 +21,6 @@ import { isTimedMedia, parseClueFile } from "../shared/clueFile.ts";
 import { clueKey, maxFinalWager, type Phase, type SoundKind } from "../shared/game.ts";
 import { buildGameView, clueAt, isOpen, lowestScoringTeam, nextDeadline, roundHasOpenClues } from "./game.ts";
 
-/**
- * One instance per room code. Holds the room's state (lobby + game),
- * handles every message, runs the timers, and sends each person their view.
- */
 
 const STATE_KEY = "state";
 
@@ -355,20 +351,17 @@ export class Room extends Server<Env> {
   // Game
   // =====================================================================
 
-  /** After any game change: save, set the timer alarm, send everyone their view. */
   async commit(): Promise<void> {
     await this.save();
     await this.scheduleAlarm();
     this.sendLobbyToAll();
   }
 
-  /** Tell the display to play a sound (it plays when the number changes). */
   playSound(kind: SoundKind) {
     this.state.game.soundSeq += 1;
     this.state.game.soundKind = kind;
   }
 
-  /** The sender if they're the host; otherwise sends NOT_HOST and returns null. */
   requireHost(connection: Connection<ConnectionData>): Person | null {
     const person = this.whoIs(connection);
     if (!person || person.role !== "host") {
@@ -378,7 +371,6 @@ export class Room extends Server<Env> {
     return person;
   }
 
-  /** The sender if they're a player on a team; otherwise sends an error and returns null. */
   requireTeamPlayer(connection: Connection<ConnectionData>): (Person & { teamId: string }) | null {
     const person = this.whoIs(connection);
     if (!person || person.role !== "player" || person.teamId === null) {
@@ -388,7 +380,6 @@ export class Room extends Server<Env> {
     return person as Person & { teamId: string };
   }
 
-  /** True if the game is in one of these phases; otherwise sends WRONG_PHASE. */
   requirePhase(connection: Connection, ...phases: Phase[]): boolean {
     if (phases.includes(this.state.game.phase)) return true;
     this.sendError(connection, "WRONG_PHASE", "That can't be done right now");
@@ -426,7 +417,6 @@ export class Room extends Server<Env> {
       this.sendError(connection, "NO_TEAMS", "Create at least one team first");
       return;
     }
-    game.phase = "board";
     game.roundIndex = 0;
     game.usedClues = [];
     game.history = [];
@@ -434,6 +424,8 @@ export class Room extends Server<Env> {
     game.current = null;
     game.final = emptyFinalState();
     game.pickingTeamId = lowestScoringTeam(this.state);
+    // A final-only game (no rounds) goes straight to the final's wagers.
+    game.phase = game.clues.boards.length > 0 ? "board" : "finalWager";
     await this.commit();
   }
 
@@ -534,7 +526,6 @@ export class Room extends Server<Env> {
     await this.commit();
   }
 
-  /** Where to go once the current board is finished: next round's intro, or the final. */
   advanceAfterRound() {
     const game = this.state.game;
     game.current = null;
@@ -543,9 +534,11 @@ export class Room extends Server<Env> {
       game.roundIndex += 1;
       game.pickingTeamId = lowestScoringTeam(this.state);
       game.phase = "roundIntro";
-    } else {
+    } else if (game.clues?.final) {
       game.final = emptyFinalState();
       game.phase = "finalWager";
+    } else {
+      game.phase = "gameOver";
     }
   }
 
@@ -604,7 +597,7 @@ export class Room extends Server<Env> {
       game.final.wagers[teamId] = Math.min(wager, maxFinalWager(game.scores[teamId] ?? 0));
     }
     // Audio/video final clue: the timer starts when it finishes playing.
-    const waitForMedia = isTimedMedia(game.clues?.final.questionMedia);
+    const waitForMedia = isTimedMedia(game.clues?.final?.questionMedia);
     game.final.waitingForMedia = waitForMedia;
     game.final.deadline = waitForMedia ? null : Date.now() + game.settings.finalSeconds * 1000;
     game.final.expired = false;
@@ -656,11 +649,6 @@ export class Room extends Server<Env> {
     await this.commit();
   }
 
-  /**
-   * The clue's audio/video finished on the display (or the host pressed
-   * "open buzzers now"): open buzzers, or start the final timer.
-   * Only the first report counts, so several displays are fine.
-   */
   async mediaFinished(connection: Connection<ConnectionData>) {
     const person = this.whoIs(connection);
     if (!person || (person.role !== "host" && person.role !== "display")) {
@@ -682,17 +670,12 @@ export class Room extends Server<Env> {
 
   // ----- Timers -----
 
-  /** Set (or clear) the room's one alarm for the next timer that needs to go off. */
   async scheduleAlarm(): Promise<void> {
     const next = nextDeadline(this.state.game);
     if (next === null) await this.ctx.storage.deleteAlarm();
     else await this.ctx.storage.setAlarm(next);
   }
 
-  /**
-   * Cloudflare calls this when the alarm time is reached, even if the room
-   * was hibernating. Mark whichever timer ran out and play the time-up sound.
-   */
   async onAlarm(): Promise<void> {
     const game = this.state.game;
     const now = Date.now();

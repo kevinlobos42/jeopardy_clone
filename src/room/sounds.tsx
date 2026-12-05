@@ -1,21 +1,6 @@
+import { Volume2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SoundKind } from "../../shared/game.ts";
-
-/**
- * Game sounds for the display.
- *
- * Your MP3s go in public/sounds/ with these names (any you leave out fall
- * back to a built-in tone, except the thinking music, which just stays silent):
- *
- *   think.mp3    thinking music while buzzers are open (and during the final clue)
- *   correct.mp3  right answer
- *   wrong.mp3    wrong answer
- *   timeout.mp3  a timer ran out (buzz, answer or final)
- *   buzz.mp3     someone buzzed in (optional)
- *
- * Browsers only allow sound after someone clicks the page, so the display
- * shows a "Tap to enable sound" button that calls `enable()` once.
- */
 
 type FileKey = "think" | "correct" | "wrong" | "timeUp" | "buzz";
 
@@ -102,7 +87,6 @@ export function useGameSounds() {
     }
   }, []);
 
-  /** Start (from the beginning) or stop the thinking music. */
   const setThinking = useCallback((on: boolean) => {
     const audio = filesRef.current.think;
     if (!audio) return;
@@ -119,10 +103,6 @@ export function useGameSounds() {
   return { enabled, enable, play, setThinking };
 }
 
-/**
- * Plays the server's sound whenever its counter goes up. The first value
- * seen is skipped, so refreshing the display doesn't replay an old sound.
- */
 export function useServerSound(seq: number | null, kind: SoundKind, play: (kind: SoundKind) => void) {
   const lastSeq = useRef<number | null>(null);
   useEffect(() => {
@@ -135,7 +115,6 @@ export function useServerSound(seq: number | null, kind: SoundKind, play: (kind:
   }, [seq, kind, play]);
 }
 
-/** Thinking music follows `active`: starts when it turns true, stops when it turns false. */
 export function useThinkingMusic(active: boolean, enabled: boolean, setThinking: (on: boolean) => void) {
   useEffect(() => {
     if (!enabled) return;
@@ -144,7 +123,6 @@ export function useThinkingMusic(active: boolean, enabled: boolean, setThinking:
   }, [active, enabled, setThinking]);
 }
 
-/** The display's one-time "enable sound" button. Renders nothing once sound is on. */
 export function SoundButton({ enabled, onEnable }: { enabled: boolean; onEnable: () => void }) {
   if (enabled) return null;
   return (
@@ -153,10 +131,7 @@ export function SoundButton({ enabled, onEnable }: { enabled: boolean; onEnable:
       onClick={onEnable}
       className="fixed bottom-4 right-4 z-10 inline-flex items-center gap-2.5 rounded-full border border-line bg-surface px-5 py-3 text-base font-semibold text-text shadow-lg hover:bg-surface-2"
     >
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M11 5 6 9H3v6h3l5 4V5z" />
-        <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
-      </svg>
+      <Volume2 aria-hidden="true" size={20} />
       Tap to enable sound
     </button>
   );

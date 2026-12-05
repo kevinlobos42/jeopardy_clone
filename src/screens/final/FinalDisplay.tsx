@@ -17,7 +17,6 @@ function Header({ step }: { step: string }) {
   );
 }
 
-/** One card per team: score plus a status line. */
 function TeamStatusGrid({ lobby, status }: { lobby: LobbyView; status: (teamId: string) => { text: string; color: string } }) {
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">

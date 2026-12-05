@@ -34,6 +34,12 @@ export function Home({
         <Button variant="secondary" onClick={onHost} disabled={busy}>
           {busy ? "Creating room…" : "Host a game"}
         </Button>
+        <a
+          href="/editor"
+          className="flex h-12 items-center justify-center rounded-2xl text-[17px] font-medium text-muted hover:text-text hover:underline"
+        >
+          Build a game board
+        </a>
         <ErrorText>{error}</ErrorText>
       </div>
     </PhoneScreen>

@@ -1,19 +1,7 @@
-/**
- * The clue file the host uploads, described with Zod so it can be
- * checked before a game starts. Example: samples/sample-clues.json.
- *
- * Shape checks only. A clue with an empty question or answer is still
- * VALID here; the game treats it as missing and skips it.
- */
 import { z } from "zod";
 
 export const CLUE_FILE_VERSION = 1;
 
-/**
- * An image, audio or video file attached to a clue.
- * `src` is either a file in public/media/ ("/media/photo.jpg") or a full
- * https:// link to the file itself (not to a page that shows it).
- */
 export const MediaSchema = z.object({
   type: z.enum(["image", "audio", "video"]),
   src: z
@@ -28,9 +16,7 @@ const ClueSchema = z.object({
   answer: z.string(),
   value: z.number().int().positive(),
   dailyDouble: z.boolean().optional(),
-  /** Shown/played with the clue. */
   questionMedia: MediaSchema.optional(),
-  /** Shown/played on the reveal. */
   answerMedia: MediaSchema.optional(),
 });
 
@@ -56,11 +42,13 @@ export const ClueFileSchema = z
   .object({
     version: z.literal(CLUE_FILE_VERSION),
     title: z.string().trim().min(1, "The file needs a title"),
-    boards: z.array(BoardSchema).min(1, "The file needs at least one board"),
-    final: FinalSchema,
+    boards: z.array(BoardSchema),
+    final: FinalSchema.optional(),
   })
   .superRefine((file, ctx) => {
-    // Board names must be unique (case-insensitive).
+    if (file.boards.length === 0 && !file.final) {
+      ctx.addIssue({ code: "custom", path: ["boards"], message: "A game needs at least one round or a final round" });
+    }
     const seen = new Set<string>();
     file.boards.forEach((board, i) => {
       const key = board.name.trim().toLowerCase();
@@ -74,13 +62,14 @@ export const ClueFileSchema = z
 export type ClueFile = z.infer<typeof ClueFileSchema>;
 export type Clue = z.infer<typeof ClueSchema>;
 export type Media = z.infer<typeof MediaSchema>;
+export type Board = z.infer<typeof BoardSchema>;
+export type Column = z.infer<typeof ColumnSchema>;
+export type Final = z.infer<typeof FinalSchema>;
 
-/** Audio and video make the game wait for them before the timer starts. */
 export function isTimedMedia(media: Media | undefined): boolean {
   return media?.type === "audio" || media?.type === "video";
 }
 
-/** A clue counts as missing (skipped in play) if its question or answer is empty. */
 export function isPlayable(clue: Clue): boolean {
   return clue.question.trim() !== "" && clue.answer.trim() !== "";
 }
@@ -89,10 +78,6 @@ export type ParseClueFileResult =
   | { ok: true; file: ClueFile }
   | { ok: false; errors: string[] };
 
-/**
- * Check uploaded text. Returns the file, or a list of readable errors
- * such as "boards[1].columns[0].questions[3].value: expected a number".
- */
 export function parseClueFile(text: string): ParseClueFileResult {
   let data: unknown;
   try {

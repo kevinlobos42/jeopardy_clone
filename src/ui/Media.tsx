@@ -1,3 +1,4 @@
+import { Music } from "lucide-react";
 import { useEffect, useRef } from "react";
 import type { MediaView } from "../../shared/game.ts";
 
@@ -47,11 +48,7 @@ export function MediaPlayer({
   if (media.type === "audio") {
     return (
       <div className={`flex items-center gap-3 rounded-full bg-ink/60 px-6 py-3 text-xl ${className}`}>
-        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M9 18V5l12-2v13" />
-          <circle cx="6" cy="18" r="3" />
-          <circle cx="18" cy="16" r="3" />
-        </svg>
+        <Music aria-hidden="true" size={28} />
         {autoPlay ? "Listen…" : "Audio clue"}
         <audio
           ref={(el) => {

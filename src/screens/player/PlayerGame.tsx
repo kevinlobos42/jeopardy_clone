@@ -1,3 +1,4 @@
+import { LockIcon } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import type { LobbyView } from "../../../shared/types.ts";
 import type { ClientMessage } from "../../../shared/messages.ts";
@@ -7,17 +8,18 @@ import { PlayerFinalAnswer, PlayerFinalReveal, PlayerFinalWager, PlayerGameOver 
 
 type Send = (message: ClientMessage) => void;
 
-/** A player's phone during the game. Header with team name and score; */
 export function PlayerGame({
   lobby,
   send,
   clockOffset,
   error,
+  onLeave,
 }: {
   lobby: LobbyView;
   send: Send;
   clockOffset: number;
   error: string | null;
+  onLeave: () => void;
 }) {
   const { game, you } = lobby;
   const teamId = you.teamId as string;
@@ -58,7 +60,7 @@ export function PlayerGame({
       body = <PlayerFinalReveal lobby={lobby} />;
       break;
     case "gameOver":
-      body = <PlayerGameOver lobby={lobby} />;
+      body = <PlayerGameOver lobby={lobby} onLeave={onLeave} />;
       break;
     default:
       body = null;
@@ -89,7 +91,6 @@ export function PlayerGame({
 
 type BuzzerSpot = { x: number; y: number; radius: number };
 
-/** The team color, growing out of where the buzzer was until it fills the screen. */
 function BuzzFill({ color, spotRef }: { color: string; spotRef: RefObject<BuzzerSpot | null> }) {
   const ref = useRef<HTMLDivElement>(null);
   // Set the starting point before the first paint. No spot (e.g. the page
@@ -138,12 +139,7 @@ function BuzzerShape({ label, disabled, dashed = false, icon }: { label: string;
   );
 }
 
-const LOCK_ICON = (
-  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="5" y="11" width="14" height="10" rx="2" />
-    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-  </svg>
-);
+const LOCK_ICON = <LockIcon size={40} />;
 
 function ClueLabel({ lobby }: { lobby: LobbyView }) {
   const current = lobby.game.current;
@@ -168,7 +164,6 @@ function BuzzerPanel({
   clockOffset: number;
   buzzerSpotRef: RefObject<BuzzerSpot | null>;
 }) {
-  /** Remember where the buzzer is, relative to <main>. Teammates' phones record it too, so their fill starts there as well. */
   const measure = (el: HTMLElement | null) => {
     const main = el?.closest("main");
     if (!el || !main) return;

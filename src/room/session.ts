@@ -1,11 +1,5 @@
 import { STORAGE_KEY, type StoredSession } from "../../shared/types.ts";
 
-/**
- * This tab's memory of "which room am I in, and who am I there".
- * sessionStorage is per tab: it survives a refresh, but other tabs (even
- * in the same browser) don't share it, so host + display can run side by side.
- */
-
 export function loadSession(): StoredSession | null {
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY);

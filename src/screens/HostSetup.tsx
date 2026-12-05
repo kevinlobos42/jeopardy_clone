@@ -1,8 +1,8 @@
+import { FileIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { SETTING_LIMITS, type CluesSummary, type GameSettings, type GameView } from "../../shared/game.ts";
 import { checkMediaLoads } from "../ui/Media.tsx";
 
-/** Host lobby section: upload the clue file and see what loaded (or what's wrong). */
 export function ClueUpload({
   game,
   errors,
@@ -34,10 +34,7 @@ export function ClueUpload({
       <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-4 py-3.5">
         <div className="flex items-center gap-3">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-accent">
-            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
-              <path d="M14 3v6h6" />
-            </svg>
+            <FileIcon aria-hidden="true" size={22} />
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="truncate text-base font-semibold">{summary ? summary.title : "No clue file yet"}</span>
@@ -69,7 +66,7 @@ export function ClueUpload({
             ))}
             <li className="flex justify-between gap-3">
               <span>Final round</span>
-              <span className="text-muted">{summary.finalTopic}</span>
+              <span className="text-muted">{summary.finalTopic ?? "None"}</span>
             </li>
           </ul>
         )}
@@ -77,9 +74,11 @@ export function ClueUpload({
         {summary && summary.skipped.length > 0 && (
           <div className="flex flex-col gap-1 rounded-[10px] border border-accent/60 bg-accent/10 px-3 py-2.5 text-[13px] leading-snug">
             <span className="font-semibold text-accent">Skipped (empty question or answer):</span>
-            {summary.skipped.map((s) => (
-              <span key={s}>{s}</span>
+            {/* Keyed by position: two categories can share a name, so the text can repeat. */}
+            {summary.skipped.slice(0, 8).map((s, i) => (
+              <span key={i}>{s}</span>
             ))}
+            {summary.skipped.length > 8 && <span>…and {summary.skipped.length - 8} more</span>}
           </div>
         )}
 
@@ -89,8 +88,8 @@ export function ClueUpload({
           <div role="alert" className="flex flex-col gap-1 rounded-[10px] border border-bad bg-bad/10 px-3 py-2.5 text-[13px] leading-snug">
             <span className="font-semibold text-bad">That file couldn't be loaded:</span>
             {readError && <span>{readError}</span>}
-            {errors?.slice(0, 8).map((err) => (
-              <span key={err} className="break-words">
+            {errors?.slice(0, 8).map((err, i) => (
+              <span key={i} className="break-words">
                 {err}
               </span>
             ))}
@@ -179,8 +178,8 @@ function MediaCheck({ media }: { media: CluesSummary["media"] }) {
       <span className="font-semibold text-bad">
         {state.failed.length} of {media.length} files didn't load:
       </span>
-      {state.failed.map((m) => (
-        <span key={m.where + m.src} className="break-all">
+      {state.failed.map((m, i) => (
+        <span key={i} className="break-all">
           {m.where}: {m.src}
         </span>
       ))}

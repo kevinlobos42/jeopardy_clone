@@ -1,3 +1,4 @@
+import { ChevronLeft } from "lucide-react";
 import { useState } from "react";
 import { isValidRoomCode, normalizeRoomCode, ROOM_CODE_LENGTH } from "../../shared/roomCode.ts";
 import { NAME_MAX } from "../../shared/types.ts";
@@ -36,9 +37,7 @@ export function Join({
   return (
     <PhoneScreen>
       <button type="button" onClick={onBack} className="flex h-11 items-center gap-1.5 self-start text-base text-muted hover:text-text">
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M15 18l-6-6 6-6" />
-        </svg>
+        <ChevronLeft aria-hidden="true" size={20} />
         Back
       </button>
 
